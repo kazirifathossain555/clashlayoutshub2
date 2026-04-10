@@ -7,7 +7,7 @@ import {
   CheckCircle2, ExternalLink, FileImage, Shield, Swords, X,
   AlertCircle,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "@/contexts/LanguageContext";
 
 const GOLD = "#C27400";
@@ -76,7 +76,7 @@ export function SubmitBasePage() {
   const [imageUrl, setImageUrl] = useState("");
   const [imagePreview, setImagePreview] = useState("");
   const [imageError, setImageError] = useState(false);
-  const [imgRetried, setImgRetried] = useState(false);
+  const imgRetriedRef = useRef(false);
   const createSubmission = useCreateSubmission();
 
   const {
@@ -94,18 +94,20 @@ export function SubmitBasePage() {
 
   function handleImagePaste(raw: string) {
     const normalized = normalizeImgurUrl(raw.trim());
+    imgRetriedRef.current = false;
     setImageUrl(normalized);
     setImagePreview(normalized);
     setImageError(false);
-    setImgRetried(false);
     setValue("image_url", normalized, { shouldValidate: true });
   }
 
-  function handleImageError() {
-    if (!imgRetried && imagePreview.match(/i\.imgur\.com\/.+\.jpg$/i)) {
-      // Auto-retry with .png extension
-      const pngUrl = imagePreview.replace(/\.jpg$/i, ".png");
-      setImgRetried(true);
+  function handleImageError(e: React.SyntheticEvent<HTMLImageElement>) {
+    const img = e.currentTarget;
+    if (!imgRetriedRef.current && img.src.match(/i\.imgur\.com\/.+\.jpg$/i)) {
+      // Auto-retry: swap .jpg → .png immediately on the DOM element
+      const pngUrl = img.src.replace(/\.jpg$/i, ".png");
+      imgRetriedRef.current = true;
+      img.src = pngUrl;
       setImagePreview(pngUrl);
       setValue("image_url", pngUrl, { shouldValidate: true });
     } else {
@@ -271,10 +273,11 @@ export function SubmitBasePage() {
           {imagePreview && !imageError && (
             <div className="relative mt-3 rounded-xl overflow-hidden border border-border">
               <img
+                key={imageUrl}
                 src={imagePreview}
                 alt="Base screenshot preview"
                 className="w-full object-cover max-h-56"
-                loading="lazy"
+                loading="eager"
                 onError={handleImageError}
               />
               <button

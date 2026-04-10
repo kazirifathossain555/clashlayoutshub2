@@ -44,13 +44,18 @@ type LinkStatus = "idle" | "checking" | "ok" | "fail";
 
 function normalizeImgurUrl(url: string): string {
   if (!url) return url;
-  // https://imgur.com/azZ7QUw  →  https://i.imgur.com/azZ7QUw.png
-  // https://imgur.com/a/ALBUMID or gallery links — leave unchanged
-  const match = url.match(/^https?:\/\/(?:www\.)?imgur\.com\/([a-zA-Z0-9]{5,10})(?:\.[a-zA-Z]+)?$/);
-  if (match) {
-    return `https://i.imgur.com/${match[1]}.png`;
-  }
-  return url;
+  const trimmed = url.trim();
+  if (/^https?:\/\/i\.imgur\.com\//i.test(trimmed)) return trimmed;
+  // Album with image hash: imgur.com/a/ALBUM#IMAGE_ID
+  const albumHashMatch = trimmed.match(/^https?:\/\/(?:www\.)?imgur\.com\/a\/[a-zA-Z0-9]+#([a-zA-Z0-9]{5,12})$/);
+  if (albumHashMatch) return `https://i.imgur.com/${albumHashMatch[1]}.jpg`;
+  // Gallery link
+  const galleryMatch = trimmed.match(/^https?:\/\/(?:www\.)?imgur\.com\/gallery\/([a-zA-Z0-9]{5,12})(?:\?.*)?$/);
+  if (galleryMatch) return `https://i.imgur.com/${galleryMatch[1]}.jpg`;
+  // Standard share link
+  const pageMatch = trimmed.match(/^https?:\/\/(?:www\.)?imgur\.com\/([a-zA-Z0-9]{5,12})(?:\.[a-zA-Z]+)?(?:\?.*)?$/);
+  if (pageMatch) return `https://i.imgur.com/${pageMatch[1]}.jpg`;
+  return trimmed;
 }
 
 function ImageDropzone({

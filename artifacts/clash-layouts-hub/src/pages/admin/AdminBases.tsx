@@ -1,15 +1,92 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { Plus, Edit, Trash2, Eye, EyeOff, Search, Shield } from "lucide-react";
+import { Plus, Edit, Trash2, Eye, EyeOff, Search, Shield, ImageIcon, X, ExternalLink } from "lucide-react";
 import { useListBases, useDeleteBase, useUpdateBase } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getListBasesQueryKey } from "@workspace/api-client-react";
 import { toast } from "sonner";
 
+type BaseRow = {
+  id: string;
+  title: string;
+  townhall: number;
+  base_type: string;
+  image_url?: string | null;
+  is_active?: boolean | null;
+};
+
+function ImagePreviewModal({
+  base,
+  onClose,
+}: {
+  base: BaseRow;
+  onClose: () => void;
+}) {
+  const [imgError, setImgError] = useState(false);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70"
+      onClick={onClose}
+    >
+      <div
+        className="relative bg-white rounded-2xl overflow-hidden shadow-2xl max-w-2xl w-full"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+          <div>
+            <p className="font-bold text-sm leading-tight line-clamp-1">{base.title}</p>
+            <p className="text-xs text-muted-foreground">TH{base.townhall} · {base.base_type}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            {base.image_url && !imgError && (
+              <a
+                href={base.image_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium border border-border rounded-lg hover:bg-muted transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                Open
+              </a>
+            )}
+            <button
+              onClick={onClose}
+              className="p-1.5 hover:bg-muted rounded-lg transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Image */}
+        <div className="bg-muted/30 flex items-center justify-center min-h-[200px] max-h-[70vh]">
+          {!base.image_url || imgError ? (
+            <div className="flex flex-col items-center gap-3 py-16 text-muted-foreground">
+              <Shield className="w-12 h-12 opacity-30" />
+              <p className="text-sm">No image available</p>
+            </div>
+          ) : (
+            <img
+              src={base.image_url}
+              alt={base.title}
+              className="w-full max-h-[70vh] object-contain"
+              loading="eager"
+              onError={() => setImgError(true)}
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function AdminBases() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [townhallFilter, setTownhallFilter] = useState<number | undefined>();
+  const [previewBase, setPreviewBase] = useState<BaseRow | null>(null);
   const queryClient = useQueryClient();
 
   const params = {
@@ -38,6 +115,11 @@ export function AdminBases() {
 
   return (
     <div className="space-y-4">
+      {/* Image Preview Modal */}
+      {previewBase && (
+        <ImagePreviewModal base={previewBase} onClose={() => setPreviewBase(null)} />
+      )}
+
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-black">Base Manager</h1>
         <Link href="/admin/bases/add"
@@ -98,9 +180,19 @@ export function AdminBases() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         {base.image_url ? (
-                          <img src={base.image_url} alt="" className="w-8 h-8 rounded-md object-cover" loading="lazy" />
+                          <button
+                            type="button"
+                            onClick={() => setPreviewBase(base as BaseRow)}
+                            className="relative w-8 h-8 rounded-md overflow-hidden border border-border hover:border-primary/60 hover:ring-2 hover:ring-primary/20 transition-all group flex-shrink-0"
+                            title="Click to preview image"
+                          >
+                            <img src={base.image_url} alt="" className="w-full h-full object-cover" loading="lazy" />
+                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                              <ImageIcon className="w-3 h-3 text-white" />
+                            </div>
+                          </button>
                         ) : (
-                          <div className="w-8 h-8 bg-muted rounded-md flex items-center justify-center">
+                          <div className="w-8 h-8 bg-muted rounded-md flex items-center justify-center flex-shrink-0">
                             <Shield className="w-4 h-4 text-muted-foreground" />
                           </div>
                         )}
@@ -125,6 +217,15 @@ export function AdminBases() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
+                        {base.image_url && (
+                          <button
+                            onClick={() => setPreviewBase(base as BaseRow)}
+                            className="p-1.5 hover:bg-primary/10 rounded-lg transition-colors text-muted-foreground hover:text-primary"
+                            title="Preview image"
+                          >
+                            <ImageIcon className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                         <Link href={`/admin/bases/${base.id}/edit`}
                           className="p-1.5 hover:bg-muted rounded-lg transition-colors text-muted-foreground hover:text-foreground">
                           <Edit className="w-3.5 h-3.5" />

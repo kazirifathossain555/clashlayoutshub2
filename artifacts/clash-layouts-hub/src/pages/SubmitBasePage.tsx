@@ -15,9 +15,16 @@ const DESC_MAX = 500;
 
 function normalizeImgurUrl(url: string): string {
   if (!url) return url;
-  const match = url.match(/^https?:\/\/(?:www\.)?imgur\.com\/([a-zA-Z0-9]{5,10})(?:\.[a-zA-Z]+)?$/);
-  if (match) return `https://i.imgur.com/${match[1]}.png`;
-  return url;
+  const trimmed = url.trim();
+  // Already a direct i.imgur.com link — keep as-is
+  if (/^https?:\/\/i\.imgur\.com\//i.test(trimmed)) return trimmed;
+  // imgur.com/XXXXX or imgur.com/XXXXX.ext  (page/share links)
+  const pageMatch = trimmed.match(
+    /^https?:\/\/(?:www\.)?imgur\.com\/([a-zA-Z0-9]{5,12})(?:\.[a-zA-Z]+)?(?:\?.*)?$/
+  );
+  if (pageMatch) return `https://i.imgur.com/${pageMatch[1]}.jpg`;
+  // imgur.com/a/XXXXX or imgur.com/gallery/XXXXX — can't auto-convert albums
+  return trimmed;
 }
 
 const schema = z.object({
@@ -69,6 +76,7 @@ export function SubmitBasePage() {
   const [imageUrl, setImageUrl] = useState("");
   const [imagePreview, setImagePreview] = useState("");
   const [imageError, setImageError] = useState(false);
+  const [imgRetried, setImgRetried] = useState(false);
   const createSubmission = useCreateSubmission();
 
   const {
@@ -89,7 +97,20 @@ export function SubmitBasePage() {
     setImageUrl(normalized);
     setImagePreview(normalized);
     setImageError(false);
+    setImgRetried(false);
     setValue("image_url", normalized, { shouldValidate: true });
+  }
+
+  function handleImageError() {
+    if (!imgRetried && imagePreview.match(/i\.imgur\.com\/.+\.jpg$/i)) {
+      // Auto-retry with .png extension
+      const pngUrl = imagePreview.replace(/\.jpg$/i, ".png");
+      setImgRetried(true);
+      setImagePreview(pngUrl);
+      setValue("image_url", pngUrl, { shouldValidate: true });
+    } else {
+      setImageError(true);
+    }
   }
 
   async function onSubmit(data: FormData) {
@@ -254,7 +275,7 @@ export function SubmitBasePage() {
                 alt="Base screenshot preview"
                 className="w-full object-cover max-h-56"
                 loading="lazy"
-                onError={() => setImageError(true)}
+                onError={handleImageError}
               />
               <button
                 type="button"
@@ -274,17 +295,22 @@ export function SubmitBasePage() {
           )}
 
           {imagePreview && imageError && (
-            <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
-              <p className="text-red-600 text-xs">
-                Image couldn't load. Double-check the URL or try a different link.
-              </p>
+            <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="text-amber-700 text-xs font-medium">Preview couldn't load — but your link is saved.</p>
+                <p className="text-amber-600 text-xs mt-0.5">
+                  For best results use a direct link like{" "}
+                  <span className="font-mono font-semibold">i.imgur.com/XXXXX.jpg</span>.
+                  You can still submit with the current URL.
+                </p>
+              </div>
             </div>
           )}
 
           {!imagePreview && (
             <p className="text-xs text-muted-foreground mt-1.5">
-              Imgur share links (imgur.com/XXXXX) are auto-converted. Use a direct screenshot for best results.
+              Paste an Imgur link (imgur.com/XXXXX) — it's auto-converted to a direct image URL.
             </p>
           )}
         </div>

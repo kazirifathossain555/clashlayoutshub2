@@ -18,12 +18,26 @@ function normalizeImgurUrl(url: string): string {
   const trimmed = url.trim();
   // Already a direct i.imgur.com link — keep as-is
   if (/^https?:\/\/i\.imgur\.com\//i.test(trimmed)) return trimmed;
-  // imgur.com/XXXXX or imgur.com/XXXXX.ext  (page/share links)
+
+  // Album link with specific image in hash: imgur.com/a/ALBUM#IMAGE_ID
+  // e.g. https://imgur.com/a/YEgFMwS#yMcXJMX → i.imgur.com/yMcXJMX.jpg
+  const albumHashMatch = trimmed.match(
+    /^https?:\/\/(?:www\.)?imgur\.com\/a\/[a-zA-Z0-9]+#([a-zA-Z0-9]{5,12})$/
+  );
+  if (albumHashMatch) return `https://i.imgur.com/${albumHashMatch[1]}.jpg`;
+
+  // Gallery link: imgur.com/gallery/XXXXX → i.imgur.com/XXXXX.jpg
+  const galleryMatch = trimmed.match(
+    /^https?:\/\/(?:www\.)?imgur\.com\/gallery\/([a-zA-Z0-9]{5,12})(?:\?.*)?$/
+  );
+  if (galleryMatch) return `https://i.imgur.com/${galleryMatch[1]}.jpg`;
+
+  // Standard page/share link: imgur.com/XXXXX or imgur.com/XXXXX.ext
   const pageMatch = trimmed.match(
     /^https?:\/\/(?:www\.)?imgur\.com\/([a-zA-Z0-9]{5,12})(?:\.[a-zA-Z]+)?(?:\?.*)?$/
   );
   if (pageMatch) return `https://i.imgur.com/${pageMatch[1]}.jpg`;
-  // imgur.com/a/XXXXX or imgur.com/gallery/XXXXX — can't auto-convert albums
+
   return trimmed;
 }
 
@@ -263,7 +277,7 @@ export function SubmitBasePage() {
             type="text"
             value={imageUrl}
             onChange={(e) => handleImagePaste(e.target.value)}
-            placeholder="https://i.imgur.com/... or paste an Imgur share link"
+            placeholder="https://i.imgur.com/... or any Imgur share/album link"
             className={inputCls}
             autoComplete="off"
           />
@@ -313,7 +327,7 @@ export function SubmitBasePage() {
 
           {!imagePreview && (
             <p className="text-xs text-muted-foreground mt-1.5">
-              Paste an Imgur link (imgur.com/XXXXX) — it's auto-converted to a direct image URL.
+              Supports direct links, share pages, album links (imgur.com/a/ID#imgID), and gallery links — all auto-converted.
             </p>
           )}
         </div>

@@ -24,9 +24,15 @@ type FormData = {
 
 function normalizeImgurUrl(url: string): string {
   if (!url) return url;
-  const match = url.match(/^https?:\/\/(?:www\.)?imgur\.com\/([a-zA-Z0-9]{5,10})(?:\.[a-zA-Z]+)?$/);
-  if (match) return `https://i.imgur.com/${match[1]}.png`;
-  return url;
+  const trimmed = url.trim();
+  if (/^https?:\/\/i\.imgur\.com\//i.test(trimmed)) return trimmed;
+  const albumHashMatch = trimmed.match(/^https?:\/\/(?:www\.)?imgur\.com\/a\/[a-zA-Z0-9]+#([a-zA-Z0-9]{5,12})$/);
+  if (albumHashMatch) return `https://i.imgur.com/${albumHashMatch[1]}.jpg`;
+  const galleryMatch = trimmed.match(/^https?:\/\/(?:www\.)?imgur\.com\/gallery\/([a-zA-Z0-9]{5,12})(?:\?.*)?$/);
+  if (galleryMatch) return `https://i.imgur.com/${galleryMatch[1]}.jpg`;
+  const pageMatch = trimmed.match(/^https?:\/\/(?:www\.)?imgur\.com\/([a-zA-Z0-9]{5,12})(?:\.[a-zA-Z]+)?(?:\?.*)?$/);
+  if (pageMatch) return `https://i.imgur.com/${pageMatch[1]}.jpg`;
+  return trimmed;
 }
 
 const inputCls =
@@ -67,7 +73,7 @@ function RichTextEditor({
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [2, 3] } }),
-      Link.configure({ openOnClick: false, autolink: true }),
+      Link.configure({ openOnClick: false, autolink: false }),
     ],
     content: value || "",
     onUpdate({ editor }) {

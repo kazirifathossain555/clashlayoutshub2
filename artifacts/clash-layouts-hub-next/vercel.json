@@ -1,0 +1,14 @@
+{
+  "framework": "nextjs",
+  "buildCommand": "pnpm --filter @workspace/clash-layouts-hub-next build",
+  "outputDirectory": "artifacts/clash-layouts-hub-next/.next",
+  "installCommand": "pnpm install",
+  "env": {
+    "DATABASE_URL": "@database_url",
+    "SESSION_SECRET": "@session_secret",
+    "ADMIN_EMAIL": "@admin_email",
+    "ADMIN_PASSWORD": "@admin_password",
+    "GEMINI_API_KEY": "@gemini_api_key",
+    "NEXT_PUBLIC_SITE_URL": "https://clashlayoutshub.com"
+  }
+}

@@ -1,1 +1,1 @@
-export { ai, generateImage } from "./client";
+export { generateImage, isAiAvailable } from "./client";

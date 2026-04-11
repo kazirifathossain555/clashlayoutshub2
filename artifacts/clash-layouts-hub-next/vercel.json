@@ -6,13 +6,13 @@
   "nodeVersion": "20.x",
   "env": {
     "DATABASE_URL": "@database_url",
-    "SESSION_SECRET": "@session_secret",
-    "ADMIN_EMAIL": "@admin_email",
+    "NEXTAUTH_SECRET": "@nextauth_secret",
+    "NEXTAUTH_URL": "@nextauth_url",
+    "ADMIN_EMAILS": "@admin_emails",
     "ADMIN_PASSWORD": "@admin_password",
     "GEMINI_API_KEY": "@gemini_api_key",
-    "CLOUDINARY_CLOUD_NAME": "@cloudinary_cloud_name",
-    "CLOUDINARY_API_KEY": "@cloudinary_api_key",
-    "CLOUDINARY_API_SECRET": "@cloudinary_api_secret",
+    "NEXT_PUBLIC_ADMIN_CLOUDINARY_NAME": "@next_public_admin_cloudinary_name",
+    "NEXT_PUBLIC_ADMIN_PRESET": "@next_public_admin_preset",
     "NEXT_PUBLIC_SITE_URL": "https://clashlayoutshub.com"
   }
 }

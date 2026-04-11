@@ -16,13 +16,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-    const apiKey = process.env.CLOUDINARY_API_KEY;
-    const apiSecret = process.env.CLOUDINARY_API_SECRET;
+    const cloudName = process.env.NEXT_PUBLIC_ADMIN_CLOUDINARY_NAME;
+    const uploadPreset = process.env.NEXT_PUBLIC_ADMIN_PRESET;
 
-    if (!cloudName || !apiKey || !apiSecret) {
+    if (!cloudName || !uploadPreset) {
       return NextResponse.json(
-        { error: "Cloudinary is not configured. Please set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET." },
+        { error: "Cloudinary is not configured. Set NEXT_PUBLIC_ADMIN_CLOUDINARY_NAME and NEXT_PUBLIC_ADMIN_PRESET." },
         { status: 503 }
       );
     }
@@ -34,22 +33,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
-    const timestamp = Math.floor(Date.now() / 1000);
-    const folder = "clashlayoutshub";
-
-    const paramsToSign = `folder=${folder}&timestamp=${timestamp}`;
-    const encoder = new TextEncoder();
-    const data = encoder.encode(paramsToSign + apiSecret);
-    const hashBuffer = await crypto.subtle.digest("SHA-1", data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const signature = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
-
     const uploadForm = new FormData();
     uploadForm.append("file", file);
-    uploadForm.append("api_key", apiKey);
-    uploadForm.append("timestamp", String(timestamp));
-    uploadForm.append("signature", signature);
-    uploadForm.append("folder", folder);
+    uploadForm.append("upload_preset", uploadPreset);
 
     const response = await fetch(
       `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,

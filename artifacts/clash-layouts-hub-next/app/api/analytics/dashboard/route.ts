@@ -4,6 +4,8 @@ import { basesTable, submissionsTable, reportsTable } from "@workspace/db/schema
 import { eq, desc, count, sql } from "drizzle-orm";
 import { getUserFromRequest, isAdminEmail } from "@/lib/auth";
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: NextRequest) {
   try {
     const user = await getUserFromRequest(req);

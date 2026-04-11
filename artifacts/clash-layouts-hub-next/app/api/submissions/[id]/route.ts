@@ -4,6 +4,8 @@ import { submissionsTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 import { getUserFromRequest, isAdminEmail } from "@/lib/auth";
 
+export const dynamic = 'force-dynamic';
+
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   try {
     const user = await getUserFromRequest(req);

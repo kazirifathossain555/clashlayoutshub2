@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Plus, Pencil, Trash2, Check, X, Eye, Copy, Search, Loader2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { Plus, Pencil, Trash2, Check, X, Eye, Copy, Search, Loader2, Upload } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -12,6 +12,38 @@ const DIFFICULTIES = ["Easy","Medium","Hard"];
 interface Base { id: string; title: string; slug: string; townhall: number; base_type: string; image_url: string; layout_link: string; views: number; copies: number; win_rate: number; approved: boolean; is_active: boolean; difficulty: string; description?: string; key_features: string[]; best_against: string[]; }
 
 const defaultForm = (): Partial<Base> => ({ title: "", townhall: 12, base_type: "War", difficulty: "Medium", win_rate: 80, approved: true, is_active: true, layout_link: "", image_url: "", description: "", key_features: [], best_against: [] });
+
+function ImageUploadField({ value, onChange }: { value: string; onChange: (url: string) => void }) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const inputCls = "w-full px-2.5 py-2 border border-border rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary/20";
+
+  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: form });
+      const data = await res.json();
+      if (data.url) { onChange(data.url); toast.success("Image uploaded"); }
+      else toast.error(data.error || "Upload failed");
+    } catch { toast.error("Upload failed"); } finally { setUploading(false); e.target.value = ""; }
+  }
+
+  return (
+    <div className="flex gap-2">
+      <input value={value} onChange={e => onChange(e.target.value)} placeholder="https://... or upload ↓" className={inputCls} />
+      <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
+        className="flex items-center gap-1 px-2.5 py-1.5 text-xs border border-border rounded-lg hover:bg-muted disabled:opacity-50 whitespace-nowrap">
+        {uploading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
+        {uploading ? "Uploading…" : "Upload"}
+      </button>
+      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+    </div>
+  );
+}
 
 function BaseForm({ initial, onSave, onCancel, saving }: { initial: Partial<Base>; onSave: (data: Partial<Base>) => void; onCancel: () => void; saving: boolean }) {
   const [form, setForm] = useState({ ...defaultForm(), ...initial });
@@ -52,8 +84,8 @@ function BaseForm({ initial, onSave, onCancel, saving }: { initial: Partial<Base
           <input value={form.layout_link || ""} onChange={e => set("layout_link", e.target.value)} required placeholder="https://link.clashofclans.com/..." className={inputCls} />
         </div>
         <div className="col-span-2">
-          <label className="block text-xs font-medium mb-1">Image URL</label>
-          <input value={form.image_url || ""} onChange={e => set("image_url", e.target.value)} placeholder="https://..." className={inputCls} />
+          <label className="block text-xs font-medium mb-1">Image</label>
+          <ImageUploadField value={form.image_url || ""} onChange={url => set("image_url", url)} />
         </div>
         <div className="col-span-2">
           <label className="block text-xs font-medium mb-1">Description</label>

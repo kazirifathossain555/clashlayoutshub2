@@ -3,6 +3,8 @@ import { db } from "@workspace/db";
 import { basesTable, viewsAnalyticsTable } from "@workspace/db/schema";
 import { eq, sql } from "drizzle-orm";
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(_req: NextRequest, { params }: { params: { id: string } }) {
   try {
     await db.update(basesTable).set({ views: sql`${basesTable.views} + 1` }).where(eq(basesTable.id, params.id));

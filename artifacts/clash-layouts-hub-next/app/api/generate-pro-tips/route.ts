@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAiAvailable, ai } from "@workspace/integrations-gemini-ai";
 
+export const dynamic = 'force-dynamic';
+
 const TH_BUILDINGS: Record<number, string> = {
   3: "Mortar, Archer Tower, Cannon", 4: "Air Defense, Mortar, Hidden Tesla",
   5: "Air Sweeper, Dark Elixir Drill, Wizard Tower", 6: "X-Bow, Wizard Tower, Air Defense",

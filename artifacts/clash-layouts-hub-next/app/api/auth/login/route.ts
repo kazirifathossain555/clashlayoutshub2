@@ -5,6 +5,8 @@ import { usersTable } from "@workspace/db/schema";
 import { eq, or, sql } from "drizzle-orm";
 import { makeToken, isAdminEmail, publicUser } from "@/lib/auth";
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(req: NextRequest) {
   try {
     const { identifier, password } = await req.json();

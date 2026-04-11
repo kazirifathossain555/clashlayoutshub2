@@ -3,6 +3,8 @@ import { db } from "@workspace/db";
 import { basesTable, blogPostsTable } from "@workspace/db/schema";
 import { eq, and, count, sql } from "drizzle-orm";
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     const [[{ total }], [viewsRow], [copiesRow], [{ blogCount }], thSummary] = await Promise.all([

@@ -4,6 +4,8 @@ import { blogPostsTable } from "@workspace/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { getUserFromRequest, isAdminEmail } from "@/lib/auth";
 
+export const dynamic = 'force-dynamic';
+
 function mapPost(p: typeof blogPostsTable.$inferSelect) {
   return { ...p, published_at: p.published_at.toISOString(), created_at: p.created_at.toISOString() };
 }

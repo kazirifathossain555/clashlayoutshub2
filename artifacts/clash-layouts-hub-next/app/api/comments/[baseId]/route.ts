@@ -3,6 +3,8 @@ import { db } from "@workspace/db";
 import { commentsTable, basesTable } from "@workspace/db/schema";
 import { eq, desc, sql } from "drizzle-orm";
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(_req: NextRequest, { params }: { params: { baseId: string } }) {
   try {
     const comments = await db.select().from(commentsTable)

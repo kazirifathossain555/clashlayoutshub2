@@ -3,6 +3,8 @@ import { db } from "@workspace/db";
 import { basesTable } from "@workspace/db/schema";
 import { eq, and, count, sql } from "drizzle-orm";
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     const summary = await db.select({

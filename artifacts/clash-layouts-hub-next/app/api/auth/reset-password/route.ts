@@ -4,6 +4,8 @@ import { db } from "@workspace/db";
 import { usersTable, passwordResetTokensTable } from "@workspace/db/schema";
 import { eq, and, gt } from "drizzle-orm";
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(req: NextRequest) {
   try {
     const { token, password } = await req.json();

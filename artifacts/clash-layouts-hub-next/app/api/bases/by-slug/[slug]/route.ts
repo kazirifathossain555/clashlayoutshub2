@@ -3,6 +3,8 @@ import { db } from "@workspace/db";
 import { basesTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(_req: NextRequest, { params }: { params: { slug: string } }) {
   try {
     const [base] = await db.select().from(basesTable).where(eq(basesTable.slug, params.slug)).limit(1);

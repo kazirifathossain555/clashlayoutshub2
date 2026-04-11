@@ -4,6 +4,8 @@ import { basesTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 import { isAiAvailable, ai } from "@workspace/integrations-gemini-ai";
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
   try {
     const [base] = await db.select().from(basesTable).where(eq(basesTable.id, params.id)).limit(1);

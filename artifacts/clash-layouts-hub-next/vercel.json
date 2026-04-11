@@ -2,13 +2,17 @@
   "framework": "nextjs",
   "buildCommand": "pnpm --filter @workspace/clash-layouts-hub-next build",
   "outputDirectory": "artifacts/clash-layouts-hub-next/.next",
-  "installCommand": "pnpm install",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "nodeVersion": "20.x",
   "env": {
     "DATABASE_URL": "@database_url",
     "SESSION_SECRET": "@session_secret",
     "ADMIN_EMAIL": "@admin_email",
     "ADMIN_PASSWORD": "@admin_password",
     "GEMINI_API_KEY": "@gemini_api_key",
+    "CLOUDINARY_CLOUD_NAME": "@cloudinary_cloud_name",
+    "CLOUDINARY_API_KEY": "@cloudinary_api_key",
+    "CLOUDINARY_API_SECRET": "@cloudinary_api_secret",
     "NEXT_PUBLIC_SITE_URL": "https://clashlayoutshub.com"
   }
 }

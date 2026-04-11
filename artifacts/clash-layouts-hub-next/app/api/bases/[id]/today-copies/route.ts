@@ -3,6 +3,8 @@ import { db } from "@workspace/db";
 import { copiesAnalyticsTable } from "@workspace/db/schema";
 import { eq, and } from "drizzle-orm";
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
   try {
     const today = new Date().toISOString().split("T")[0];

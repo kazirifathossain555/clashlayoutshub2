@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAiAvailable, ai } from "@workspace/integrations-gemini-ai";
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(req: NextRequest) {
   try {
     const { townhall, base_type, title } = await req.json();

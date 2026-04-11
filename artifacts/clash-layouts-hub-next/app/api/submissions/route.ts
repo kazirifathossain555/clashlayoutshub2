@@ -4,6 +4,8 @@ import { submissionsTable } from "@workspace/db/schema";
 import { eq, desc, count } from "drizzle-orm";
 import { getUserFromRequest, isAdminEmail } from "@/lib/auth";
 
+export const dynamic = 'force-dynamic';
+
 function mapSub(s: typeof submissionsTable.$inferSelect) {
   return { ...s, submitted_at: s.submitted_at.toISOString() };
 }

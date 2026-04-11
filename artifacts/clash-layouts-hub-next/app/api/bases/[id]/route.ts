@@ -4,6 +4,8 @@ import { basesTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 import { getUserFromRequest, isAdminEmail } from "@/lib/auth";
 
+export const dynamic = 'force-dynamic';
+
 function mapBase(b: typeof basesTable.$inferSelect) {
   return {
     ...b,

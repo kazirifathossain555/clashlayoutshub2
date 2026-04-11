@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Plus, Pencil, Trash2, Sparkles, Loader2, Eye } from "lucide-react";
+import { useRef, useState } from "react";
+import { Plus, Pencil, Trash2, Sparkles, Loader2, Eye, Upload } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -10,6 +10,38 @@ interface BlogPost { id: string; title: string; slug: string; excerpt: string; c
 const defaultForm = (): Partial<BlogPost> => ({ title: "", slug: "", excerpt: "", content: "", featured_image: "", published: false, meta_title: "", meta_description: "" });
 
 function formatDate(s: string) { return new Date(s).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
+
+function ImageUploadField({ value, onChange }: { value: string; onChange: (url: string) => void }) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const inputCls = "flex-1 px-2.5 py-2 border border-border rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary/20";
+
+  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: form });
+      const data = await res.json();
+      if (data.url) { onChange(data.url); toast.success("Image uploaded"); }
+      else toast.error(data.error || "Upload failed");
+    } catch { toast.error("Upload failed"); } finally { setUploading(false); e.target.value = ""; }
+  }
+
+  return (
+    <div className="flex gap-2">
+      <input value={value} onChange={e => onChange(e.target.value)} placeholder="https://... or upload ↓" className={inputCls} />
+      <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
+        className="flex items-center gap-1 px-2.5 py-1.5 text-xs border border-border rounded-lg hover:bg-muted disabled:opacity-50 whitespace-nowrap">
+        {uploading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
+        {uploading ? "Uploading…" : "Upload"}
+      </button>
+      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+    </div>
+  );
+}
 
 function BlogForm({ initial, onSave, onCancel, saving }: { initial: Partial<BlogPost>; onSave: (d: Partial<BlogPost>) => void; onCancel: () => void; saving: boolean }) {
   const [form, setForm] = useState({ ...defaultForm(), ...initial });
@@ -24,7 +56,7 @@ function BlogForm({ initial, onSave, onCancel, saving }: { initial: Partial<Blog
     try {
       const r = await fetch("/api/blog/generate-post", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: form.title }) });
       const d = await r.json();
-      if (d.html) set("content", d.html);
+      if (d.html) { set("content", d.html); toast.success("Content generated (1500+ words)"); }
       else toast.error("AI unavailable");
     } catch { toast.error("Failed"); } finally { setGenLoading(false); }
   }
@@ -50,7 +82,8 @@ function BlogForm({ initial, onSave, onCancel, saving }: { initial: Partial<Blog
         <div className="col-span-2 flex gap-2">
           <button type="button" onClick={generateContent} disabled={genLoading}
             className="flex items-center gap-1 px-2.5 py-1.5 text-xs bg-secondary text-white rounded-lg disabled:opacity-50">
-            {genLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}AI Generate Content
+            {genLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
+            {genLoading ? "Generating 1500+ words…" : "AI Generate Content"}
           </button>
           <button type="button" onClick={generateSeo} disabled={seoLoading}
             className="flex items-center gap-1 px-2.5 py-1.5 text-xs border border-border rounded-lg disabled:opacity-50">
@@ -65,9 +98,9 @@ function BlogForm({ initial, onSave, onCancel, saving }: { initial: Partial<Blog
           <label className="block text-xs font-medium mb-1">Excerpt</label>
           <textarea value={form.excerpt || ""} onChange={e => set("excerpt", e.target.value)} rows={2} className={`${inputCls} resize-none`} />
         </div>
-        <div>
-          <label className="block text-xs font-medium mb-1">Featured Image URL</label>
-          <input value={form.featured_image || ""} onChange={e => set("featured_image", e.target.value)} className={inputCls} />
+        <div className="col-span-2">
+          <label className="block text-xs font-medium mb-1">Featured Image</label>
+          <ImageUploadField value={form.featured_image || ""} onChange={url => set("featured_image", url)} />
         </div>
         <div>
           <label className="block text-xs font-medium mb-1">Slug</label>

@@ -68,15 +68,29 @@ Product: **ClashLayoutsHub** — Clash of Clans base layout library.
 - `/sitemap.xml`, `/robots.txt`
 
 ### Deployment (Vercel)
-- `vercel.json` at repo root of Next.js app
+- `vercel.json` at `artifacts/clash-layouts-hub-next/vercel.json`
 - Build: `pnpm --filter @workspace/clash-layouts-hub-next build`
-- Required env vars: `DATABASE_URL`, `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `GEMINI_API_KEY`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`
+- Install: `pnpm install --frozen-lockfile`
+- Node.js version: `20.x` (set in vercel.json)
+- Required env vars: `DATABASE_URL`, `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `GEMINI_API_KEY`, `NEXT_PUBLIC_SITE_URL`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
 
 ### Build Config Notes
 - `next.config.mjs` (not .ts) — must be `.mjs`
 - `typescript.ignoreBuildErrors: true` — for workspace package `.js` extension imports
 - `webpack extensionAlias: { ".js": [".ts", ".tsx", ".js"] }` — resolves workspace package imports
-- `images.remotePatterns` — configured for Cloudinary and i.imgur.com
+- `images.remotePatterns` — `{ hostname: "**" }` allows all HTTPS image hosts
+- **All API routes have `export const dynamic = 'force-dynamic'`** — prevents Next.js from statically pre-rendering API routes at build time (critical for Vercel builds)
+
+### Image Upload (Cloudinary)
+- Upload endpoint: `POST /api/upload` — accepts `multipart/form-data` with a `file` field
+- Requires: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` env vars
+- All uploaded URLs are automatically optimized with `f_auto,q_auto` Cloudinary transformations
+- Admin UI has "Upload" button in both Bases and Blog forms
+
+### AI Blog Generation
+- Endpoint: `POST /api/blog/generate-post`
+- Generates 1500-2000 word SEO-optimized posts via Gemini 2.5 Flash
+- Includes: intro, strategy sections, Pro Tips, FAQ, conclusion
 
 ## Important Constants
 
